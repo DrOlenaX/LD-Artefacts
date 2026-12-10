@@ -6,6 +6,7 @@ Artefacts for my LD programs participants.
 
 - Журнал: https://drolenax.github.io/LD-Artefacts/zhurnal.html
 - Форма самоосмислення (УГВ): https://drolenax.github.io/LD-Artefacts/self-reflection.html
+- Cynefin: мої задачі (УГВ, день 2): https://drolenax.github.io/LD-Artefacts/cynefin.html
 
 ## How to get the link for a new file
 
