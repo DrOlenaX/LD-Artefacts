@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCAI culture profile</title>
+<meta name="claude:search" content="A scoring tool for the Organizational Culture Assessment Instrument by Cameron and Quinn. A person divides 100 points among alternatives A to D for six items, once for the current culture and once for the preferred culture, and gets average scores for Clan, Adhocracy, Market and Hierarchy with a four-axis profile chart. Plain black and white form with a results table. Also called a competing values culture diagnostic or OCAI calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* Layout: one narrow column, form first, results after; black and white, one line weight for emphasis */
+:root{--bg:#ffffff;--ink:#111111;--muted:#5c5c5c;--line:#cfcfcf;--soft:#f3f3f3;--warn:#8a1c1c;
+--display:"Source Serif 4",Georgia,serif;--body:"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--ink:#f2f2f2;--muted:#a8a8a8;--line:#444444;--soft:#222222;--warn:#ff9c9c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141414;--ink:#f2f2f2;--muted:#a8a8a8;--line:#444444;--soft:#222222;--warn:#ff9c9c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:30px;line-height:1.2}h2{font-size:21px}
+p{margin:0;max-width:65ch}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 14px;cursor:pointer}
+button:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.intro{display:flex;flex-direction:column;gap:12px}
+.intro ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+.source{color:var(--muted);font-size:14px}
+.unit{display:flex;flex-direction:column;gap:4px;max-width:420px}
+.unit input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+</style>
+<section class="intro">
+  <h1>OCAI culture profile</h1>
+  <p>This tool scores the Organizational Culture Assessment Instrument. Keep the six items with their four statements open beside it.</p>
+  <ol>
+    <li>Choose one unit with clear boundaries that you can influence: your team, your department or the whole organization. Rate the same unit throughout.</li>
+    <li>In the Now column, divide 100 points among statements A, B, C and D of each item. Give more points to the statement that is most similar to your unit today.</li>
+    <li>In the Preferred column, divide 100 points again. Describe the same unit in five years, at the point when it is highly successful.</li>
+  </ol>
+  <label class="unit" for="unit">Unit you are rating
+    <input id="unit" type="text" autocomplete="off" placeholder="For example: Sales department, Kyiv office">
+  </label>
+  <p class="source">Instrument: Cameron, K. S., and Quinn, R. E. (2011). Diagnosing and changing organizational culture (3rd ed.), Chapter 2, Figure 2.1.</p>
+</section>
+
+<style>
+.items{display:flex;flex-direction:column;gap:18px}
+.item{border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.item h3{margin:0 0 8px;font-size:17px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 92px 92px;gap:8px 12px;align-items:center}
+.grid .head{font-size:13px;color:var(--muted);text-align:right}
+.grid .letter{font-weight:600}
+.grid .text{font-weight:400;color:var(--ink);display:block;font-size:15px}
+.grid input{width:100%;font:inherit;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 8px}
+.grid .total{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.grid .sum{border-top:1px solid var(--line);padding-top:8px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.sum.ok{font-weight:600}
+.sum.off{color:var(--warn);font-weight:600}
+</style>
+<section>
+  <h2>Your points</h2>
+  <div class="items" id="items"></div>
+</section>
+
+<style>
+.results{display:flex;flex-direction:column;gap:16px}
+.status{color:var(--muted);font-size:14px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--muted);font-weight:500;background:var(--soft)}
+td.big{font-weight:600}
+.chart{max-width:440px;width:100%;align-self:center}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;justify-content:center}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{width:34px;height:10px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--muted)}
+</style>
+<section class="results">
+  <h2>Your culture profile</h2>
+  <p class="status" id="status">Enter your points to see the profile.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Culture type</th><th>Now</th><th>Preferred</th><th>Gap</th></tr></thead>
+      <tbody id="resultRows"></tbody>
+    </table>
+  </div>
+  <p class="note">A gap in bold is 10 points or more. Each score is the average of one letter over the six items.</p>
+  <div class="chart" id="chart"></div>
+  <div class="legend">
+    <span><svg viewBox="0 0 34 10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="2.5"/></svg>Now</span>
+    <span><svg viewBox="0 0 34 10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Preferred</span>
+  </div>
+  <div class="actions">
+    <button type="button" id="copy">Copy results as text</button>
+    <button type="button" id="clear">Clear all points</button>
+    <span class="note" id="actionNote" role="status"></span>
+  </div>
+</section>
+
+</main>
+
+<script>
+// Optional: statement texts. Leave empty to show letters only.
+// To show the statements, type them here from your own copy of the instrument,
+// for example STATEMENTS[1].A = "...";
+const STATEMENTS = {1:{A:"",B:"",C:"",D:""},2:{A:"",B:"",C:"",D:""},3:{A:"",B:"",C:"",D:""},
+                    4:{A:"",B:"",C:"",D:""},5:{A:"",B:"",C:"",D:""},6:{A:"",B:"",C:"",D:""}};
+
+const ITEMS = ["Dominant characteristics","Organizational leadership","Management of employees",
+               "Organization glue","Strategic emphases","Criteria of success"];
+const LETTERS = ["A","B","C","D"];
+const TYPES = {A:"Clan",B:"Adhocracy",C:"Market",D:"Hierarchy"};
+const $ = id => document.getElementById(id);
+
+// Build the six items
+const itemsEl = $("items");
+ITEMS.forEach((name, i) => {
+  const n = i + 1;
+  const box = document.createElement("div");
+  box.className = "item";
+  let html = `<h3>${n}. ${name}</h3><div class="grid"><span></span><span class="head">Now</span><span class="head">Preferred</span>`;
+  LETTERS.forEach(L => {
+    const t = (STATEMENTS[n][L] || "").trim();
+    const safe = t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    html += `<span class="letter">${L}${safe ? `<span class="text">${safe}</span>` : ""}</span>
+      <input id="n${n}${L}" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Item ${n}, statement ${L}, Now">
+      <input id="p${n}${L}" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="Item ${n}, statement ${L}, Preferred">`;
+  });
+  html += `<span class="total">Total (must be 100)</span><span class="sum" id="sn${n}">–</span><span class="sum" id="sp${n}">–</span></div>`;
+  box.innerHTML = html;
+  itemsEl.appendChild(box);
+});
+
+// Scoring: pure function over a {id: number|null} map
+function score(values) {
+  const out = {n:{done:0,avg:null,sums:[]}, p:{done:0,avg:null,sums:[]}};
+  for (const col of ["n","p"]) {
+    const acc = {A:0,B:0,C:0,D:0};
+    for (let i = 1; i <= 6; i++) {
+      const v = LETTERS.map(L => values[col + i + L]);
+      const filled = v.some(x => x !== null);
+      const sum = v.reduce((a, x) => a + (x || 0), 0);
+      out[col].sums.push(filled ? sum : null);
+      if (filled && sum === 100) { out[col].done++; LETTERS.forEach((L, k) => acc[L] += v[k] || 0); }
+    }
+    if (out[col].done > 0) {
+      out[col].avg = {};
+      LETTERS.forEach(L => out[col].avg[L] = acc[L] / out[col].done);
+    }
+  }
+  return out;
+}
+
+function readValues() {
+  const values = {};
+  for (const col of ["n","p"]) for (let i = 1; i <= 6; i++) for (const L of LETTERS) {
+    const raw = $(col + i + L).value.trim();
+    const num = raw === "" ? null : Number(raw);
+    values[col + i + L] = (num === null || !isFinite(num)) ? null : num;
+  }
+  return values;
+}
+
+const fmt = x => (Math.round(x * 10) / 10).toFixed(1);
+let last = null;
+
+function render() {
+  const r = score(readValues());
+  last = r;
+  for (const col of ["n","p"]) r[col].sums.forEach((s, i) => {
+    const el = $("s" + col + (i + 1));
+    if (s === null) { el.textContent = "–"; el.className = "sum"; }
+    else if (s === 100) { el.textContent = "100"; el.className = "sum ok"; }
+    else { el.textContent = s + " of 100"; el.className = "sum off"; }
+  });
+
+  const rows = LETTERS.map(L => {
+    const a = r.n.avg ? r.n.avg[L] : null, b = r.p.avg ? r.p.avg[L] : null;
+    const gap = (a !== null && b !== null) ? b - a : null;
+    const gapText = gap === null ? "–" : (gap > 0 ? "+" : "") + fmt(gap);
+    const big = gap !== null && Math.abs(gap) >= 10;
+    return `<tr><td>${TYPES[L]} (${L})</td><td>${a === null ? "–" : fmt(a)}</td><td>${b === null ? "–" : fmt(b)}</td><td class="${big ? "big" : ""}">${gapText}</td></tr>`;
+  }).join("");
+  $("resultRows").innerHTML = rows;
+
+  const part = (label, d) => d.done === 0 ? `${label}: no complete items yet` :
+    d.done === 6 ? `${label}: all 6 items complete` : `${label}: based on ${d.done} of 6 items`;
+  $("status").textContent = (r.n.done + r.p.done === 0)
+    ? "Enter your points to see the profile. An item counts when its four numbers total 100."
+    : part("Now", r.n) + ". " + part("Preferred", r.p) + ".";
+  drawChart(r);
+}
+
+function drawChart(r) {
+  const cx = 180, cy = 165, R = 120;
+  const all = [];
+  for (const col of ["n","p"]) if (r[col].avg) LETTERS.forEach(L => all.push(r[col].avg[L]));
+  const max = Math.max(50, Math.ceil(Math.max(0, ...all) / 10) * 10);
+  // Clan top-left, Adhocracy top-right, Market bottom-right, Hierarchy bottom-left
+  const dir = {A:[-1,-1],B:[1,-1],C:[1,1],D:[-1,1]};
+  const k = Math.SQRT1_2;
+  const pt = (L, v) => [cx + dir[L][0] * k * R * v / max, cy + dir[L][1] * k * R * v / max];
+  const poly = avg => LETTERS.map(L => pt(L, avg[L]).map(n => n.toFixed(1)).join(",")).join(" ");
+  let s = `<svg viewBox="0 0 360 330" role="img" aria-label="Culture profile chart with four axes: Clan, Adhocracy, Market and Hierarchy" fill="none" stroke="currentColor" style="color:var(--ink)">`;
+  for (let step = 1; step <= 4; step++) {
+    const v = max * step / 4;
+    s += `<polygon points="${LETTERS.map(L => pt(L, v).map(n => n.toFixed(1)).join(",")).join(" ")}" stroke="var(--line)" stroke-width="1"/>`;
+    const [x, y] = pt("B", v);
+    s += `<text x="${(x + 4).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="10" fill="var(--muted)" stroke="none">${Math.round(v)}</text>`;
+  }
+  LETTERS.forEach(L => { const [x, y] = pt(L, max); s += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`; });
+  s += `<line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="var(--line)" stroke-dasharray="2 4"/><line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+  const T = (x, y, t, anchor, size, weight, color) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${color}" stroke="none">${t}</text>`;
+  s += T(cx - 92, 62, "Clan", "end", 13, 600, "var(--ink)") + T(cx + 92, 62, "Adhocracy", "start", 13, 600, "var(--ink)")
+     + T(cx + 92, 276, "Market", "start", 13, 600, "var(--ink)") + T(cx - 92, 276, "Hierarchy", "end", 13, 600, "var(--ink)")
+     + T(cx, 22, "Flexibility and discretion", "middle", 11, 400, "var(--muted)") + T(cx, 320, "Stability and control", "middle", 11, 400, "var(--muted)")
+     + T(8, cy - 6, "Internal", "start", 11, 400, "var(--muted)") + T(8, cy + 8, "focus", "start", 11, 400, "var(--muted)")
+     + T(352, cy - 6, "External", "end", 11, 400, "var(--muted)") + T(352, cy + 8, "focus", "end", 11, 400, "var(--muted)");
+  if (r.p.avg) s += `<polygon points="${poly(r.p.avg)}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if (r.n.avg) s += `<polygon points="${poly(r.n.avg)}" stroke-width="2.5"/>`;
+  s += `</svg>`;
+  $("chart").innerHTML = s;
+}
+
+function resultsText() {
+  const r = last, unit = $("unit").value.trim();
+  const line = (label, d) => d.avg ? `${label}: ` + LETTERS.map(L => `${TYPES[L]} ${fmt(d.avg[L])}`).join(", ") + (d.done < 6 ? ` (based on ${d.done} of 6 items)` : "") : `${label}: not complete`;
+  let t = "OCAI culture profile" + (unit ? " for " + unit : "") + "\n" + line("Now", r.n) + "\n" + line("Preferred", r.p);
+  if (r.n.avg && r.p.avg) t += "\nGap: " + LETTERS.map(L => { const g = r.p.avg[L] - r.n.avg[L]; return `${TYPES[L]} ${(g > 0 ? "+" : "") + fmt(g)}`; }).join(", ");
+  const v = readValues();
+  t += "\n\nPoints by item (A, B, C, D)";
+  ITEMS.forEach((name, i) => {
+    const n = i + 1, show = col => LETTERS.map(L => v[col + n + L] === null ? "-" : v[col + n + L]).join(", ");
+    t += `\n${n}. ${name}. Now: ${show("n")}. Preferred: ${show("p")}.`;
+  });
+  return t;
+}
+
+document.addEventListener("input", render);
+
+$("copy").addEventListener("click", async () => {
+  const text = resultsText();
+  try { await navigator.clipboard.writeText(text); $("actionNote").textContent = "Results copied. Paste them where your instructor asks."; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("aria-label", "Results as text"); ta.rows = 12; ta.style.width = "100%"; ta.readOnly = true;
+    $("actionNote").textContent = "Copying is blocked in this browser. Select the text below and copy it.";
+    if (!document.getElementById("fallback")) { ta.id = "fallback"; $("actionNote").parentElement.after(ta); } else document.getElementById("fallback").value = text;
+  }
+});
+
+let armed = false;
+$("clear").addEventListener("click", () => {
+  if (!armed) { armed = true; $("clear").textContent = "Press again to clear everything"; $("actionNote").textContent = ""; setTimeout(() => { armed = false; $("clear").textContent = "Clear all points"; }, 4000); return; }
+  armed = false; $("clear").textContent = "Clear all points";
+  document.querySelectorAll("#items input").forEach(el => { el.value = ""; el.dispatchEvent(new Event("input", {bubbles:true})); });
+  $("actionNote").textContent = "All points cleared.";
+});
+
+addEventListener("claude:export", e => {
+  const r = last; if (!r) return;
+  e.detail.setRows("#resultRows", LETTERS.map(L => ({"Culture type": TYPES[L], "Now": r.n.avg ? fmt(r.n.avg[L]) : "", "Preferred": r.p.avg ? fmt(r.p.avg[L]) : ""})));
+});
+
+render();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
